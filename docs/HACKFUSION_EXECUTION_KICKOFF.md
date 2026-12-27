@@ -110,3 +110,28 @@ The repository already documents Phase 3 registration and Phase 4 RAG foundation
 ## Stop conditions
 
 Never commit secrets or source CSVs; never send sensitive free text to an unapproved model; never activate the currently unmounted RAG route on the basis of fictional fixture tests; never claim the app is production-ready without real provider, PostgreSQL, security and privacy acceptance.
+
+## Local baseline from the implementation branch
+
+Checked on Ubuntu with Python 3.12.3, SQLAlchemy 2.1.10 and Alembic 1.20.1 at branch base `7a33d75`. The initial SQLite schema check inferred DOUBLE for the audit confidence model field while the existing migration declared FLOAT. Explicitly mapping the model to Float kept the migration unchanged.
+
+- The full pytest run returned 419 passed, six failed and one skipped in 417.32 seconds. The fictional advisory path lacked NumPy. After adding it to the development dependencies, all six failures passed on a targeted rerun in 16.10 seconds. A fresh full run remains pending. Starlette and SQLAlchemy emitted deprecation warnings.
+- Ruff passed. SQLite reached `e91a62f347bc` with a clean schema check. The dedicated upgrade, downgrade and re-upgrade test passed.
+- FastAPI TestClient returned HTTP 200 for Swagger, OpenAPI, liveness and readiness. Local authentication remains disabled by default.
+- All three source checksums matched. The strict validator reported 30 occurrences of `ambiguous_automation` in historical records. Keep these records out of recommendation evidence pending review.
+- A disposable SQLite import wrote 20 departments, 30 categories and 800 historical records. The repeat import skipped all three files. Foreign key checks returned no violations and the live grievance count stayed zero.
+- A disposable PostgreSQL 16 cluster with a private Unix socket and psycopg 3.3.11 reached the same migration head and passed the schema check. An injected post-flush failure left the three source tables, import runs and live grievances empty. Two simultaneous strict imports reported 850 and zero rows imported. A subsequent rerun reported zero. Final counts were 20 departments, 30 categories, 800 historical records, three import runs and zero live grievances.
+
+These local probes do not cover recommendation writer races, database privilege enforcement or deployment safety. The application still defaults to SQLite. Install the optional driver and test dependencies with `python -m pip install -e ".[dev,postgres]"`.
+
+### First workflow gap
+
+Confirmation saves an unassigned grievance awaiting human review. Department-scoped access requires an assigned department. Define an explicit permission for reviewing unassigned cases, minimize the fields shown during triage, and record the human routing decision and status history atomically. Test that officers in other departments cannot read the case and that the citizen can still track the original reference.
+
+### Citizen-to-officer workflow
+
+The Next.js portal supports sign-in, draft capture in English, Hindi and Marathi, clarification, preview, submission and reference tracking. The new triage permission is seeded for the global system administrator role. The selected category determines the assigned department. The routing transaction updates the grievance and appends its status history and audit event. The department queue exposes only case metadata to authorized staff.
+
+Disposable SQLite and PostgreSQL 16 integration checks exercised duplicate routing requests, a stale version, department isolation and citizen status history. Simultaneous requests for a single grievance returned one success and one conflict. A mobile-width Chromium test exercised the Marathi submission and the staff workflow through the citizen status update. The [portal guide](../apps/citizen-portal/README.md) documents local setup and role scoping.
+
+The full backend suite passed with 426 tests and one Windows-only skip. After the final routing concurrency change, all 18 focused registration, authorization migration and routing tests passed. Ruff, Alembic schema checks, the Next.js production build and TypeScript checking passed.

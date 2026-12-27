@@ -51,7 +51,7 @@ def test_upgrade_downgrade_preserves_existing_rows_and_unrelated_grants(tmp_path
         )
     migrate("upgrade", "head")
     with engine.begin() as connection:
-        assert connection.execute(text("SELECT count(*) FROM role_permissions")).scalar_one() == 9
+        assert connection.execute(text("SELECT count(*) FROM role_permissions")).scalar_one() == 10
         assert connection.execute(text("SELECT count(*) FROM users")).scalar_one() == 1
         assert (
             connection.execute(text("SELECT count(*) FROM historical_grievances")).scalar_one() == 1
@@ -71,7 +71,7 @@ def test_upgrade_downgrade_preserves_existing_rows_and_unrelated_grants(tmp_path
         assert connection.execute(text("SELECT count(*) FROM users")).scalar_one() == 1
     migrate("upgrade", "head")
     with engine.connect() as connection:
-        assert connection.execute(text("SELECT count(*) FROM role_permissions")).scalar_one() == 10
+        assert connection.execute(text("SELECT count(*) FROM role_permissions")).scalar_one() == 11
     engine.dispose()
 
 

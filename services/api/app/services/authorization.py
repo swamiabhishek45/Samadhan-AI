@@ -15,6 +15,7 @@ from app.models import Department, Permission, Role, RolePermission, User, UserR
 
 PERMISSION_SCOPES = {
     "grievance.create_own": "global",
+    "grievance.triage": "global",
     "grievance.read_own": "owner",
     "grievance.read_department": "department",
     "grievance.update_department": "department",
@@ -32,7 +33,7 @@ ROLE_PERMISSIONS = {
             "department.manage_assignments",
         }
     ),
-    "system_admin": frozenset({"system.manage_configuration", "audit.read"}),
+    "system_admin": frozenset({"system.manage_configuration", "audit.read", "grievance.triage"}),
 }
 
 

@@ -74,7 +74,7 @@ def test_existing_data_upgrade_and_downgrade(database):
             "department_admin",
             "system_admin",
         }
-        assert len(list(session.scalars(select(Permission)))) == 7
+        assert "grievance.triage" in set(session.scalars(select(Permission.code)))
     migrate("check")
     migrate("downgrade", "439d4e1f51a7")
     assert "users" not in inspect(engine).get_table_names()

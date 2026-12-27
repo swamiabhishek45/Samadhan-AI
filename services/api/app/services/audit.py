@@ -80,6 +80,10 @@ def append_audit(session: Session, item: AuditInput) -> AuditEvent:
         or (item.target_id == "unresolved") != (item.outcome == "denied")
     ):
         raise ValueError("Invalid recommendation audit")
+    if item.action == "grievance.route" and (
+        item.actor_type != "HUMAN" or item.target_type != "grievance" or not _uuid(item.target_id)
+    ):
+        raise ValueError("Invalid routing audit")
     valid = {
         "rag.recommendation": RAG_OUTCOMES,
         "authorization.check": {("allowed", "permission_granted"), ("denied", "permission_denied")},
@@ -89,6 +93,7 @@ def append_audit(session: Session, item: AuditInput) -> AuditEvent:
             ("denied", "permission_denied"),
             ("denied", "payload_disallowed"),
         },
+        "grievance.route": {("succeeded", "department_assigned")},
         "protected.mutation": {("succeeded", "mutation_completed")},
         "protected.replay": {("succeeded", "request_replayed")},
     }

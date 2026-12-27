@@ -155,9 +155,11 @@ def confirm(
                     status="awaiting_human_review",
                 )
                 .on_conflict_do_nothing(index_elements=["reference"])
+                .returning(Grievance.id)
             )
-            if db.execute(stmt).rowcount == 1:
-                grievance = db.get(Grievance, grievance_id)
+            inserted_id = db.execute(stmt).scalar_one_or_none()
+            if inserted_id is not None:
+                grievance = db.get(Grievance, inserted_id)
                 break
         else:
             raise DomainError("reference_unavailable", "Registration unavailable", 503)
